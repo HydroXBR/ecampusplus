@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b120e" />
+    <title>eCampus+ · MedTasks</title>
+    <link rel="stylesheet" href="index.css" />
+    <link rel="icon" type="image/png" href="https://pub-aca050dd143746ee89218f7fd30f5db7.r2.dev/files/med116png.png" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="ecampus.css" />
+  </head>
+  <body>
+    <div id="dynamicnavbar"></div>
+
+    <header class="e-hero">
+      <div class="e-hero-in">
+        <div class="e-hero-logos">
+          <img class="e-hero-logo" src="https://pub-aca050dd143746ee89218f7fd30f5db7.r2.dev/files/med116png.png" alt="Turma 116" />
+          <img class="e-hero-logo ufam" src="https://pub-aca050dd143746ee89218f7fd30f5db7.r2.dev/files/ufamlogo.png" alt="UFAM" />
+        </div>
+        <div class="e-hero-txt">
+          <h1>eCampus<span class="plus">+</span></h1>
+          <p class="e-pill">Notas · CR · Horários · Documentos</p>
+        </div>
+      </div>
+      <div class="e-ruler" aria-hidden="true"></div>
+    </header>
+
+    <main class="e-main">
+      <section id="loginView" class="login-wrap">
+        <div class="login-grid">
+          <div class="card login-card">
+            <div class="login-brand">
+              <img class="ufam-logo" src="https://pub-aca050dd143746ee89218f7fd30f5db7.r2.dev/files/ufamlogo.png" alt="Universidade Federal do Amazonas" />
+              <div>
+                <h2>Entrar no eCampus</h2>
+                <p class="muted small">Mesmo CPF e senha do eCampus da UFAM.</p>
+              </div>
+            </div>
+            <div class="conn" id="conn" data-state="check" role="status" aria-live="polite">
+              <span class="dot" aria-hidden="true"></span>
+              <span id="connTxt">Verificando conexão com o servidor…</span>
+              <span class="conn-act">
+                <button type="button" class="btn-quiet" id="connRetry" hidden><i class="fas fa-rotate"></i> Recarregar</button>
+                <button type="button" class="btn-quiet" id="connForce" hidden>Entrar mesmo assim</button>
+              </span>
+            </div>
+            <form id="loginForm" autocomplete="off">
+              <label class="fld"><span>CPF (só números)</span>
+                <input id="cpf" class="inp" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="username" required />
+              </label>
+              <label class="fld"><span>Senha</span>
+                <div class="pass">
+                  <input id="senha" type="password" class="inp" placeholder="••••••••" autocomplete="current-password" required />
+                  <button type="button" class="icon-btn" id="togglePass" aria-label="Mostrar senha"><i class="fas fa-eye"></i></button>
+                </div>
+              </label>
+              <button type="submit" class="btn" id="loginBtn" disabled><i class="fas fa-unlock"></i> Entrar</button>
+            </form>
+            <div class="msg" id="loginMsg" role="status" aria-live="polite"></div>
+            <p class="consent"><i class="fas fa-circle-check"></i> Ao clicar em <b>Entrar</b>, você aceita os <a href="#termos">termos de uso</a>.</p>
+            <p class="muted small"><i class="fas fa-shield-halved"></i> Conexão HTTPS. A sessão expira em 30 min sem uso.</p>
+          </div>
+
+          <div class="login-side">
+            <aside class="card how" aria-labelledby="howTitle">
+              <div class="card-title" id="howTitle"><i class="fas fa-circle-question"></i> Como funciona</div>
+              <ol class="how-steps">
+                <li><span class="n">1</span><p><b>Você entra</b> com o mesmo CPF e senha que já usa no eCampus.</p></li>
+                <li><span class="n">2</span><p><b>Um computador virtual</b> do nosso servidor abre o eCampus por você, como um navegador qualquer.</p></li>
+                <li><span class="n">3</span><p><b>Ele lê as tabelas de notas</b> e baixa os documentos que você mesmo já vê lá, e mostra tudo aqui, organizado.</p></li>
+              </ol>
+              <p class="how-note"><i class="fas fa-hand"></i><span><b>Não é "hackear o eCampus".</b> Não existe brecha nem acesso especial: é o seu login normal, e só aparece o que você já enxerga no eCampus. Ele faz o mesmo que uma pessoa faria clicando, mas pega os dados como notas para exibir em melhor formato para você.</span></p>
+            </aside>
+
+            <aside class="card terms" id="termos" aria-labelledby="termsTitle">
+              <div class="card-title" id="termsTitle"><i class="fas fa-file-signature"></i> Termos de uso - aceite automático ao entrar</div>
+              <ul class="terms-list">
+                <li><i class="fas fa-key"></i><span><b>Seu acesso não é salvo.</b> Ele vai direto para o eCampus.</span></li>
+                <li><i class="fas fa-database"></i><span><b>Suas notas ficam no seu navegador.</b> Você apaga quando quiser pelo botão no rodapé. Faltas que você anotar ficam ligadas à sua matrícula embaralhada (hash) em HSMAC 256, criptografia que torna impossível identificar uma matrícula mesmo pelo desenvolvedor do site.</span></li>
+                <li><i class="fas fa-ranking-star"></i><span><b>Ranking da turma.</b> Ao entrar, você aceita que seu CR acumulado (incluindo não efetivadas) é enviado junto com a matrícula criptografada (hash). Ninguém vê sua matrícula, nome, notas ou senha, apenas fica registrado para um ranking anônimo.</span></li>
+                <li><i class="fas fa-triangle-exclamation"></i><span><b>Não é oficial.</b> Médias, CR e projeções são estimativas e não substituem a informação oficial do eCampus. A responsabilidade dos cálculos e decisões tomadas pelo usuário ao acessar o MedTasks e eCampus+ é inteiramente do aluno. Confira tudo oficialmente no eCampus.</span></li>
+                <li><i class="fas fa-id-card"></i><span><b>Uso pessoal e autorizado por você.</b> Entre só com a sua conta. Este não é um serviço da UFAM. Acesse por sua conta e risco, sabendo que zelamos pela sua segurança e nosso único objetivo é tornar seus dados mais compreensíveis para você mesmo(a).</span></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section id="appView" hidden>
+        <div class="who card">
+          <div class="avatar" id="avatar">?</div>
+          <div class="who-txt">
+            <strong id="whoNome">—</strong>
+            <span id="whoSub" class="muted">—</span>
+          </div>
+          <div class="who-actions">
+            <button class="btn btn-sm" id="syncBtn"><i class="fas fa-rotate"></i> Sincronizar tudo</button>
+            <button class="btn btn-sm btn-ghost" id="avisoBtn" hidden><i class="fas fa-bell"></i> Avisos</button>
+            <button class="btn-quiet" id="logoutBtn"><i class="fas fa-right-from-bracket"></i> Sair</button>
+          </div>
+          <div class="sync-bar" id="syncBar" hidden><i></i></div>
+          <div class="msg" id="syncMsg" role="status" aria-live="polite"></div>
+        </div>
+
+        <nav class="tabs" role="tablist" id="tabs">
+          <button role="tab" class="on" data-tab="geral"><i class="fas fa-gauge-high"></i><span>Visão geral</span></button>
+          <button role="tab" data-tab="cr"><i class="fas fa-chart-line"></i><span>CR</span></button>
+          <button role="tab" data-tab="horarios"><i class="fas fa-calendar-week"></i><span>Horários</span></button>
+          <button role="tab" data-tab="docs"><i class="fas fa-file-lines"></i><span>Documentos</span></button>
+        </nav>
+
+        <div class="pane" id="pane-geral">
+          <div class="card cr-hero">
+            <div class="cr-main">
+              <small>CR acumulado · por carga horária</small>
+              <div class="cr-line"><b id="crBig">—</b><span id="crSub"></span><span class="chip" id="crChip"></span></div>
+              <p class="muted small" id="crNote"></p>
+            </div>
+            <div class="tiles" id="tiles"></div>
+          </div>
+
+          <div id="avisosBox" class="card avisos" hidden></div>
+
+          <div class="card toolbar">
+            <label class="fld inline"><span>Período</span>
+              <select id="selPeriodo" class="inp"></select>
+            </label>
+            <label class="fld inline"><span>Ano</span>
+              <input id="anoBusca" class="inp num" inputmode="numeric" maxlength="4">
+            </label>
+            <label class="fld inline"><span>Semestre</span>
+              <select id="perBusca" class="inp">
+                <option value="201">1º Semestre</option><option value="202">2º Semestre</option>
+                <option value="203">Férias 1º</option><option value="204">Férias 2º</option><option value="401">Especial</option>
+              </select>
+            </label>
+            <button class="btn btn-sm" id="buscarBtn"><i class="fas fa-magnifying-glass"></i> Buscar</button>
+            <button class="btn btn-sm btn-ghost" id="addFaltaBtn"><i class="fas fa-plus"></i> Registrar falta</button>
+          </div>
+          <div class="msg" id="notasMsg" role="status" aria-live="polite"></div>
+          <div class="cards-notas" id="cardsNotas"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">Resumo</div>
+              <ul id="resumo" class="resumo"></ul>
+            </div>
+            <div class="card">
+              <div class="card-title">Atenção agora</div>
+              <p class="muted small">Toque para abrir a calculadora da disciplina.</p>
+              <div id="alertas" class="alertas"></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">Média por disciplina</div>
+              <p class="muted small">Período selecionado. Linhas em 5 (aprovação) e 7,5 (sem risco).</p>
+              <div id="chartDisc" class="chart"></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Faltas</div>
+              <p class="muted small">O maior valor entre o eCampus e o que você anotou. Limite estimado: 25% da carga horária.</p>
+              <div id="chartFaltas" class="chart"></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">CR por semestre</div>
+              <div id="chartSem" class="chart"></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Distribuição das notas</div>
+              <p class="muted small">Disciplinas por faixa de média final.</p>
+              <div id="chartDist" class="chart"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane" id="pane-cr" hidden>
+          <div class="grid-cr">
+            <div>
+              <div class="card opts">
+                <div class="card-title"><i class="fas fa-sliders"></i> Como calcular</div>
+                <p class="muted small">O CR é calculado pela carga horária de cada disciplina e vale para as tabelas, a meta e o simulador.</p>
+                
+                <p class="muted small" id="baseHelp"></p>
+                <label class="sw"><input type="checkbox" id="optOpt" checked /><span></span> Incluir optativas</label>
+                <label class="sw"><input type="checkbox" id="optNaoEf" checked /><span></span> Incluir notas não efetivadas</label>
+              </div>
+              <div class="card" id="cenariosCard">
+                <div class="card-title"><i class="fas fa-layer-group"></i> Cenários do seu CR</div>
+                <div id="cenarios" class="cenarios"></div>
+              </div>
+              <div class="card" id="simCard">
+                <div class="card-title"><i class="fas fa-flask"></i> Simulador de semestre</div>
+                <p class="muted small">Monte um semestre fictício, coloque a nota que espera tirar e veja como o CR ficaria.</p>
+                <div class="sim-head"><span>Disciplina</span><span id="simCol">Créd.</span><span>Nota</span><span></span></div>
+                <div id="simRows"></div>
+                <div class="row wrap">
+                  <button class="btn btn-sm btn-ghost" id="simSug"><i class="fas fa-wand-magic-sparkles"></i> Sugerir próximo semestre</button>
+                  <button class="btn btn-sm btn-ghost" id="simAdd"><i class="fas fa-plus"></i> Disciplina</button>
+                  <button class="btn-quiet" id="simClear">Limpar</button>
+                </div>
+                <div class="meta-out" id="simOut"></div>
+              </div>
+              <div id="crTabelas"></div>
+            </div>
+            <aside>
+              <div class="card" id="metaCard">
+                <div class="card-title"><i class="fas fa-bullseye"></i> Meta de CR</div>
+                <p class="muted small">Quanto preciso tirar de média nos próximos semestres para chegar ao CR que eu quero?</p>
+                <label class="fld"><span>CR desejado</span><input id="metaAlvo" class="inp num" inputmode="decimal" value="9" /></label>
+                <div class="two">
+                  <label class="fld"><span id="metaLbl">CH por semestre (h)</span><input id="metaCred" class="inp num" inputmode="numeric" value="450" /></label>
+                  <label class="fld"><span>Nº de semestres</span><input id="metaN" class="inp num" inputmode="numeric" value="1" /></label>
+                </div>
+                <div id="metaOut" class="meta-out"></div>
+              </div>
+              <div class="card" id="rankCard">
+                <div class="card-title"><i class="fas fa-ranking-star"></i> Ranking da turma</div>
+                <div id="rankBody" class="rank-body"><div class="empty">Sincronize suas notas para entrar no ranking.</div></div>
+                <div class="msg" id="rankMsg" role="status" aria-live="polite"></div>
+                <div class="row wrap rank-actions">
+                  <button class="btn btn-sm btn-ghost" id="rankRefresh"><i class="fas fa-rotate"></i> Atualizar</button>
+                  <button class="btn-quiet" id="rankOut" hidden style="display:none" tabindex="-1" aria-hidden="true"></button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <div class="pane" id="pane-horarios" hidden>
+          <div class="card toolbar">
+            <div class="who-txt"><strong>Quadro de horários</strong><span class="muted small">Puxado do eCampus e reorganizado para ficar legível. Aparecem apenas as disciplinas que ainda não foram efetivadas no histórico escolar.</span></div>
+            <button class="btn btn-sm" id="horReload"><i class="fas fa-rotate"></i> Atualizar</button>
+            <button class="btn btn-sm btn-ghost" id="horPrint"><i class="fas fa-file-pdf"></i> Salvar PDF / imprimir</button>
+          </div>
+          <div class="msg" id="horMsg" role="status" aria-live="polite"></div>
+          <div id="horBody"></div>
+        </div>
+
+        <div class="pane" id="pane-docs" hidden>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title"><i class="fas fa-id-card"></i> Carteirinha do RU</div>
+              <p class="muted small">Nome completo e código de barras do CPF. Aponte o leitor direto na tela.</p>
+              <div class="ru-wrap"><canvas id="ruCanvas" width="1012" height="638" aria-label="Carteirinha RU"></canvas></div>
+              <div class="row">
+                <label class="fld inline"><span>Tipo do código</span>
+                  <select id="ruFmt" class="inp"><option>CODE128</option><option>CODE39</option></select>
+                </label>
+                <div class="msg" id="ruMsg"></div><button class="btn btn-sm" id="ruDown"><i class="fas fa-download"></i> Baixar PNG</button>
+                <button class="btn btn-sm btn-ghost" id="ruBright"><i class="fas fa-sun"></i> Brilho máx.</button>
+              </div>
+              <p class="muted small">Se o leitor do RU não ler, troque o tipo do código. Para a declaração oficial, use o botão abaixo.</p>
+              <button class="btn btn-ghost" data-report="reportRegularmenteMatriculadoCodBarras"><i class="fas fa-file-pdf"></i> Declaração oficial do RU</button>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><i class="fas fa-scroll"></i> Documentos oficiais</div>
+              <p class="muted small">Gerados direto no eCampus, com a sua sessão. O comprovante usa o período selecionado na Visão geral.</p>
+              <div class="row wrap">
+                <button class="btn btn-sm" data-report="reportHistoricoEscolarAnalitico"><i class="fas fa-file-pdf"></i> Histórico escolar analítico</button>
+                <button class="btn btn-sm" data-report="reportComprovanteMatricula"><i class="fas fa-file-pdf"></i> Comprovante de matrícula</button>
+              </div>
+              <div class="msg" id="repMsg" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <div class="modal" id="modal" hidden>
+      <div class="modal-bg" data-close></div>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+        <header class="sheet-head">
+          <div>
+            <span class="muted mono" id="mCod"></span>
+            <h2 id="mTitle">Disciplina</h2>
+          </div>
+          <button class="icon-btn" data-close aria-label="Fechar"><i class="fas fa-xmark"></i></button>
+        </header>
+        <div class="sheet-body">
+          <section class="m-left">
+            <div class="m-head"><span>Avaliação</span><span>Nota</span><span>Peso</span><span></span></div>
+            <div id="mRows"></div>
+            <button class="btn btn-sm btn-ghost" id="mAdd"><i class="fas fa-plus"></i> Adicionar avaliação</button>
+            <label class="sw"><input type="checkbox" id="mMissTog" /><span></span> Falta uma prova?</label>
+            <div id="mMiss" hidden>
+              <label class="fld"><span>Peso da prova que falta</span><input id="mMissW" class="inp num" inputmode="decimal" value="1" /></label>
+              <div id="mTargets" class="targets"></div>
+              <div class="whatif"><div><span>E se eu tirar…</span><strong id="mWiVal">7,0</strong></div>
+                <input type="range" id="mWi" min="0" max="10" step="0.1" value="7" /><div id="mWiOut" class="muted small"></div></div>
+            </div>
+          </section>
+          <section class="m-right">
+            <div class="m-res">
+              <div><small>MEE</small><b id="mMee">—</b></div>
+              <span class="chip" id="mChip">—</span>
+            </div>
+            <div class="meter"><i id="mMeter"></i><s class="t75"><u>7,5</u></s><s class="t8"><u>8</u></s></div>
+            <div class="headline" id="mHead"></div>
+            <div class="muted small" id="mSub"></div>
+            <div class="pfbox" id="mPfBox" hidden>
+              <div class="pfnum" id="mPfNum">0,0</div><div><b>nota mínima na PF</b><span id="mPfTxt" class="muted small"></span></div>
+            </div>
+            <label class="fld" id="mPfSimWrap"><span>Simular PF</span><input id="mPf" class="inp num" inputmode="decimal" placeholder="0–10" /></label>
+            <div class="impact" id="mImpact"></div>
+            <div class="formula" id="mFormula"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="faltaModal" hidden>
+      <div class="modal-bg" data-close></div>
+      <div class="sheet small-sheet" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+        <header class="sheet-head">
+          <div><span class="muted mono">Controle de faltas</span><h2 id="fTitle">Registrar falta</h2></div>
+          <button class="icon-btn" data-close aria-label="Fechar"><i class="fas fa-xmark"></i></button>
+        </header>
+        <div class="f-body">
+          <label class="fld"><span>Disciplina</span><select id="fDisc" class="inp"></select></label>
+          <div class="two">
+            <label class="fld"><span>Dia da falta</span><input id="fData" type="date" class="inp" /></label>
+            <label class="fld"><span>Quantas faltas</span><input id="fQtd" class="inp num" inputmode="numeric" value="1" /></label>
+          </div>
+          <button type="button" class="btn" id="fAdd"><i class="fas fa-plus"></i> Salvar falta</button>
+          <div class="msg" id="fMsg" role="status" aria-live="polite"></div>
+          <div id="fLista" class="f-lista"></div>
+          <p class="muted small">As faltas anotadas ficam salvas na sua conta (ligadas à matrícula embaralhada), para você não perder o controle. No eCampus elas só aparecem no fim do período.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="printSheet" aria-hidden="true"></div>
+
+    <div class="e-aviso">
+      <div class="aviso-in">
+        <p><b>Sobre o eCampus+</b></p>
+        <p class="muted small">Ferramenta de consulta, não oficial. Médias, CR e projeções são estimativas; conferir notas, faltas e prazos no eCampus é responsabilidade do aluno. Sua senha nunca é salva e suas notas ficam só neste navegador. O ranking guarda apenas a matrícula embaralhada e o CR, de forma anônima, e as faltas anotadas ficam ligadas a essa mesma matrícula embaralhada. Se você ativar os avisos, guardamos apenas o endereço de notificação do navegador, sem relação com a sua matrícula.</p>
+        <button class="btn-quiet" id="wipeBtn"><i class="fas fa-trash"></i> Limpar dados salvos neste navegador</button>
+      </div>
+    </div>
+
+    <footer class="e-footer"><i class="far fa-copyright"></i> 2026 MedTasks · MED UFAM 116 · Faculdade de Medicina UFAM</footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+    <script src="general.js"></script>
+    <script src="matriz-curso.js"></script>
+    <script src="ecampus-core.js"></script>
+    <script src="ecampus.js"></script>
+  </body>
+</html>
